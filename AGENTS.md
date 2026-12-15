@@ -1,15 +1,12 @@
 # Frontend Lab
 
-Read the project brief and pinned source files in README.md. Treat the original repositories as read-only references. Work in this repository only.
+Compare Canvas 2D rendering methods and see how moving a drawing loop to a Web Worker affects responsiveness.
 
-## First review
+Use Node 24 and pnpm 10.24.0 with React 19, TypeScript 5.9, Vite 8 and Vitest 4.
 
-Start with the colour board. Plan a render, shuffle, reset and PNG export flow. Check that shuffling preserves all 32,768 colours and that every canvas size renders the same grid. Describe how to compare rendering methods with the same input and report what the timings actually measure.
+Run in order with Google Chrome available for Playwright.
+- `pnpm test`
+- `pnpm build`
+- `pnpm test:e2e`
 
-Present the proposed scope, the behaviour to preserve and the main user flow for review before implementation, unless the owner explicitly asks you to proceed.
-
-## Migration
-
-- Port selected behaviour with its tests and attribution. Keep credentials, personal data, local settings and old build outputs out of the repository.
-- Check the main flow on desktop and mobile. Document the commands and actual verification results when the implementation is ready.
-- Leave deployment, visibility changes and removal of old repositories to the owner’s separate cleanup step.
+Keep the scope to the colour board, benchmark and stress test.
