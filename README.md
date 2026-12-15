@@ -1,10 +1,18 @@
 # Frontend Lab
 
-Explore how a browser draws pixels, handles nested interactions and updates application state. Each experiment should let a visitor change one thing and see what happens.
+I drew 32,768 RGB colours on a canvas and checked that three rendering methods produced identical pixels.<br>
+The benchmark shows how much time passes before a draw call returns and before the browser can read a pixel back.<br>
+The stress test shows how moving the same drawing loop to a Web Worker affects page responsiveness.
+
+![The RGB colour board and benchmark comparing fillRect, ImageData and a Web Worker](docs/board-benchmark.png)
+
+**Live demo** — [URL to be added]
+
+Adapted from an earlier exercise of mine.
 
 ## Run locally
 
-The first experiment, **32,768 Colours**, runs entirely in the browser. It uses React, TypeScript, Vite, Canvas 2D and a dedicated Web Worker. The nested interaction and state experiments remain future work.
+The experiment runs in the browser with React, TypeScript, Vite, Canvas 2D and a Web Worker.
 
 With Node 24 and pnpm 10.24 installed, run the following from the repository root.
 
@@ -13,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local address printed by Vite. Choose **Shuffle**, switch between **fillRect**, **ImageData** and **Worker**, then change the width. The order stays fixed. Choose **Run benchmark** to compare their synchronous draw times and check the pixels, then **Export PNG** to save the current bitmap. **Reset** restores the source order at the selected resolution.
+Open the local address printed by Vite. Choose **Shuffle**, switch between **fillRect**, **ImageData** and **Worker**, then change the width. The order stays fixed. Choose **Run benchmark** to compare submission times with timings that include a one-pixel read. Check that the outputs match, then **Export PNG** to save the current bitmap. **Reset** restores the source order at the selected resolution.
 
 Choose **Stress test** in the navigation and select **Large**. Run the test and try **Test input** while each thread draws. Compare draw time, elapsed time and the longest gap between main-thread animation callbacks. Both experiments can export their raw samples as JSON.
 
@@ -34,13 +42,3 @@ The production build writes relative assets to `dist/`. The browser suite starts
 - [Rendering 32,768 colours](docs/rendering.md) covers implementation choices and how to interpret the benchmark.
 - [Migration and attribution](docs/migration.md) maps original behaviours and tests to the new code.
 - [Verification record](docs/verification.md) lists commands, observed results and limitations.
-
-## Source map
-
-Each link opens a file at the revision selected for review. Private repositories require access.
-
-| Area | Source | What to review |
-| --- | --- | --- |
-| Canvas colour board | [image-engine-APP-React-Typescript-Jest-Cypress-demo](https://github.com/HAIXIN-ZHANG/image-engine-APP-React-Typescript-Jest-Cypress-demo/blob/106cbe8b99e8a5ee2df58b62309ec312a8e013f6/src/utils/pictureEngine.ts) | Start with the 32,768-colour RGB grid, shuffle, reset and canvas sizes. |
-| Nested interactions | [boxs](https://github.com/HAIXIN-ZHANG/boxs/blob/bef990867fe0997afc32fe968fafc85f0069f64e/src/pages/box3.tsx) | Trace a pointer event from a nested element to its parent. Include keyboard interaction. |
-| State updates | [mobx-State-Tree-test](https://github.com/HAIXIN-ZHANG/mobx-State-Tree-test/blob/0838bb835ce2cf9f2a885de87656fc5548d2144a/src/mst/index.ts) | Show how adding, editing and filtering sample employees changes the view and its snapshot. |
