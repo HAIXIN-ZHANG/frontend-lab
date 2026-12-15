@@ -1,6 +1,6 @@
 # Colour board migration
 
-The reference is HAIXIN-ZHANG’s [Image Engine at 106cbe8](https://github.com/HAIXIN-ZHANG/image-engine-APP-React-Typescript-Jest-Cypress-demo/tree/106cbe8b99e8a5ee2df58b62309ec312a8e013f6). Its source files were read at that revision. The implementation here reuses the RGB iteration order, dimensions, grid geometry, shuffle and reset behaviours. Access to the original repository may be required.
+The reference is HAIXIN-ZHANG’s image-engine-APP-React-Typescript-Jest-Cypress-demo (commit 106cbe8b99e8a5ee2df58b62309ec312a8e013f6). The implementation here reuses the RGB iteration order, dimensions, grid geometry, shuffle and reset behaviours.
 
 | Original file | Port and deliberate changes | Coverage |
 | --- | --- | --- |
@@ -17,4 +17,4 @@ The original source is pinned to the revision used for migration.
 
 | Area | Source | What to review |
 | --- | --- | --- |
-| Canvas colour board | [image-engine-APP-React-Typescript-Jest-Cypress-demo](https://github.com/HAIXIN-ZHANG/image-engine-APP-React-Typescript-Jest-Cypress-demo/blob/106cbe8b99e8a5ee2df58b62309ec312a8e013f6/src/utils/pictureEngine.ts) | Start with the 32,768-colour RGB grid, shuffle, reset and canvas sizes. |
+| Canvas colour board | image-engine-APP-React-Typescript-Jest-Cypress-demo (commit 106cbe8b99e8a5ee2df58b62309ec312a8e013f6) | Start with the 32,768-colour RGB grid, shuffle, reset and canvas sizes. |

@@ -133,7 +133,6 @@ details[open] svg { transform: rotate(180deg) }
 details p { margin-bottom: 16px; max-width: 76ch; font-size: 15px }
 details p:last-child { margin-bottom: 26px }
 .source { margin-top: 22px; width: fit-content; text-decoration: none; font-size: 14px; gap: 4px }
-.source:hover { text-decoration: underline }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
   .intro, .workspace { animation: enter .32s ease-out }

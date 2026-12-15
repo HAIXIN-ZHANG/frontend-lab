@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, ChevronDown } from 'lucide-react'
+import { BookOpen, ChevronDown } from 'lucide-react'
 
 export function Notes() {
   return <section id="notes" tabIndex={-1} className="notes">
@@ -26,8 +26,6 @@ export function Notes() {
       <p>Choose Large in the stress test. Both threads draw the same 16 copies of your current grid, one pixel per cell. Try Test input while each thread is drawing. JavaScript on the main thread handles clicks and moves the dot, so a long drawing loop there can delay both.</p>
       <p>Both paths use OffscreenCanvas and fillRect. After one warm-up each, the test measures three main-thread draws, six worker draws and three more main-thread draws. The longest gap measures the time between main-thread animation callbacks during these samples. It includes the wait for the next frame and can vary with refresh rate. It is separate from the delay of an individual click.</p>
     </details>
-    <a className="source" href="https://github.com/HAIXIN-ZHANG/image-engine-APP-React-Typescript-Jest-Cypress-demo/blob/106cbe8b99e8a5ee2df58b62309ec312a8e013f6/src/utils/pictureEngine.ts" target="_blank" rel="noreferrer">
-      Original colour engine · 106cbe8 <ArrowUpRight />
-    </a>
+    <span className="source">Adapted from my earlier image-engine exercise (commit 106cbe8)</span>
   </section>
 }
