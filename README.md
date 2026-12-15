@@ -1,12 +1,8 @@
 # Frontend Lab
 
-I drew 32,768 RGB colours on a canvas and checked that three rendering methods produced identical pixels.<br>
-The benchmark shows how much time passes before a draw call returns and before the browser can read a pixel back.<br>
-The stress test shows how moving the same drawing loop to a Web Worker affects page responsiveness.
+Frontend Lab draws 32,768 RGB colours with `fillRect`, `ImageData` and a Web Worker, then checks that every pixel matches. The benchmark times each draw twice, once when the call returns and again after a one-pixel read that can trigger deferred work. A stress test shows how moving the same loop to a worker keeps the main thread responsive.
 
 ![The RGB colour board and benchmark comparing fillRect, ImageData and a Web Worker](docs/board-benchmark.png)
-
-**Live demo** — [URL to be added]
 
 Adapted from an earlier exercise of mine.
 
