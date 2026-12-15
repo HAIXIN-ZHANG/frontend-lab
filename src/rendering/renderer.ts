@@ -73,6 +73,11 @@ export async function createRenderer(input: Setup, signal: AbortSignal) {
   }
   return {
     close,
+    async sample() {
+      const result = await request('sample')
+      if (typeof result !== 'object' || !('withFlush' in result)) throw new Error('Missing benchmark sample.')
+      return result
+    },
     async draw() {
       const elapsed = await request('draw')
       if (typeof elapsed !== 'number') throw new Error('Missing draw duration.')

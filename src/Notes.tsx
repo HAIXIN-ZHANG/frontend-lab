@@ -18,8 +18,8 @@ export function Notes() {
       <summary>How does the benchmark work?<ChevronDown /></summary>
       <p>Each renderer gets the same colours and dimensions. <code>fillRect</code> draws one rectangle per cell. <code>ImageData</code> allocates and fills an RGBA buffer, then submits it with <code>putImageData</code>. Worker runs that same buffer code in a separate thread on an OffscreenCanvas.</p>
       <p>After five warm-ups each, the benchmark collects 30 samples per renderer, rotating the starting method. It measures synchronous calls with <code>performance.now()</code>. The median averages the middle two samples. P95 is the 29th fastest of 30. Small values can round to zero at the browser’s clock resolution.</p>
-      <p>The separate worker round trip includes sending a draw request and receiving its acknowledgement. The order is copied once during setup. Pixel transfer happens after timing.</p>
-      <p>Canvas work may be deferred. These times exclude setup, shuffling, exporting and the final byte comparison. They cannot tell you when the GPU finishes or the screen updates. Keep the tab visible and repeat runs before drawing conclusions.</p>
+      <p>Submit covers the draw call. With flush starts at the same time and ends after reading one pixel from the same canvas. That read can force the browser to finish deferred drawing and takes time itself. Neither timing tells you when the screen updates.</p>
+      <p>The worker measures both times locally. The round trip also includes sending the request and receiving the reply. Setup, shuffling, full bitmap transfer and verification happen outside the timers.</p>
     </details>
     <details>
       <summary>Can a slower draw keep the page responsive?<ChevronDown /></summary>

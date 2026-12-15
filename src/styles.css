@@ -115,7 +115,7 @@ legend span::after { content: ')' }
 .dark:hover { background: #323948; border-color: #323948 }
 .dark svg { width: 15px; fill: currentColor }
 .results { margin-top: 24px }
-.stat-row { display: grid; grid-template-columns: 100px auto 100px 100px; gap: 20px; align-items: center; font-size: 14px; padding: 15px 0; border-top: 1px solid var(--line) }
+.stat-row { display: grid; grid-template-columns: 100px auto 115px 100px 140px; gap: 16px; align-items: center; font-size: 14px; padding: 15px 0; border-top: 1px solid var(--line) }
 .stat-row b { font-weight: 530; color: var(--muted) }
 span.graph { background: #f0f3fa; border-radius: 3px }
 .graph i { display: block; background: var(--blue); height: 10px; border-radius: 3px }
@@ -195,13 +195,14 @@ details p:last-child { margin-bottom: 26px }
   .seed input { font-size: 16px }
   .benchmark { margin-top: 16px; padding: 19px 18px }
   .bench-head { align-items: stretch; flex-direction: column; gap: 17px }
-  .stat-row { grid-template-columns: 1fr 1fr 1fr; gap: 4px; font-size: 12px }
+  .stat-row { grid-template-columns: 1.1fr 1fr 1fr 1.1fr; gap: 4px; font-size: 12px }
   .graph { display: none }
   .verification button { padding: 0 10px; font-size: 12px }
   .notes { margin: 36px 0 }
   summary { font-size: 15px }
 }
 @media (max-width: 365px) {
+  .stat-row { font-size: 11px; gap: 2px }
   .board-head h2 svg, .readout .position svg { display: none }
   .readout, .readout button { font-size: 10px }
   .readout button { gap: 3px }

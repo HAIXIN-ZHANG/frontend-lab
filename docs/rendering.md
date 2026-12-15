@@ -19,11 +19,14 @@ The Worker option runs the same ImageData implementation on an OffscreenCanvas. 
 
 The benchmark uses two detached HTML canvases and a worker-owned OffscreenCanvas of the same resolution. The worker receives a structured clone of the permutation once at setup. All three methods use the same colours. Each round starts on an animation frame, with the first method rotating after each round. After five warm-ups per renderer, the benchmark records 30 rounds. The median averages the two middle durations. The nearest-rank P95 selects item 29 of 30 in ascending order.
 
-The clock wraps the synchronous renderer call. This includes style setting, loops, API calls and any synchronous browser work within them. The pixel writer also pays for allocating and filling its output. The clock excludes palette generation, canvas creation, shuffling, frame waits, PNG export and subsequent readback. Browser scheduling and reduced timer precision can affect individual samples.
+Each draw has two timing boundaries. Both use the same start timestamp and canvas, including during warm-up.
 
-The worker returns a duration measured on its own clock. A second clock on the main thread measures dispatch through acknowledgement. Neither measurement includes startup, the initial permutation copy, returning the final pixel buffer or painting that buffer on a visible canvas. No timestamps are subtracted across threads.
+- **Submit** ends when the draw function returns. It covers the JavaScript loop, style changes, buffer allocation and filling where applicable, and synchronous Canvas calls. The chart and P95 show submit times.
+- **With flush** ends after an immediate `getImageData(0, 0, 1, 1)`. The table shows the median of these paired totals. In the JSON export, `times` and `withFlushTimes` hold the two durations for each sample in the same order.
 
-Canvas may defer work. These measurements cannot establish GPU completion, visible frame latency or responsiveness. A browser can also choose a different backend for an attached canvas. Repeat runs with the tab visible and compare raw samples on the same device.
+I kept both because a browser can queue rectangle commands and do more work when pixels are requested. The second duration includes the read itself and any pending work needed to return that pixel. It cannot isolate rasterisation or establish when the entire canvas is displayed. Repeated readbacks can also change the browser’s rendering strategy. Compare methods within a run and avoid treating the results as a prediction for a write-only canvas.
+
+The worker measures both durations on its own clock. The main thread separately times the request through the reply, including the one-pixel read and messaging. No timestamps are subtracted across threads. All three timings exclude startup, permutation setup, frame waits, full bitmap transfer, verification and PNG export. The visible board and the separate thread stress test keep their original drawing paths without per-draw readbacks.
 
 ## Isolating thread placement
 

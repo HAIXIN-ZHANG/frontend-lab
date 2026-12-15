@@ -1,8 +1,8 @@
-import { draw, offscreen, readPixels, type Algorithm } from './draw'
+import { draw, measureDraw, offscreen, readPixels, type Algorithm } from './draw'
 
 export type Setup = { width: number; gridWidth: number; order: Uint16Array; algorithm: Algorithm }
-export type Request = Setup | 'draw' | 'pixels'
-export type Reply = 'ready' | number | Uint8ClampedArray<ArrayBuffer> | { error: string }
+export type Request = Setup | 'draw' | 'sample' | 'pixels'
+export type Reply = 'ready' | number | ReturnType<typeof measureDraw> | Uint8ClampedArray<ArrayBuffer> | { error: string }
 
 let ctx: OffscreenCanvasRenderingContext2D
 let input: Setup
@@ -13,6 +13,8 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
       const start = performance.now()
       draw(ctx, input.order, input.algorithm, input.gridWidth)
       self.postMessage(performance.now() - start)
+    } else if (data === 'sample') {
+      self.postMessage(measureDraw(ctx, input.order, input.algorithm))
     } else if (data === 'pixels') {
       const pixels = readPixels(ctx)
       self.postMessage(pixels, { transfer: [pixels.buffer] })

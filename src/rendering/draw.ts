@@ -41,6 +41,15 @@ export function draw(ctx: Context, order: Uint16Array, method: Algorithm, gridWi
   ctx.putImageData(image, 0, 0)
 }
 
+// The same draw and clock boundaries run on both threads, only in the benchmark.
+export function measureDraw(ctx: Context, order: Uint16Array, method: Algorithm) {
+  const start = performance.now()
+  draw(ctx, order, method)
+  const submit = performance.now() - start
+  ctx.getImageData(0, 0, 1, 1)
+  return { submit, withFlush: performance.now() - start }
+}
+
 export function offscreen(width: number) {
   const context = new OffscreenCanvas(width, width / 2).getContext('2d')
   if (!context) throw new Error('OffscreenCanvas 2D is unavailable.')

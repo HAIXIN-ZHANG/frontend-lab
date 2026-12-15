@@ -96,9 +96,15 @@ test('benchmark does not mutate the board, verifies pixels and exports all sampl
   expect(report.seed).toBe(83742)
   expect(report.roundTrips).toHaveLength(30)
   expect(report.match).toBe(true)
+  await expect(page.getByText('With flush median', { exact: true })).toBeVisible()
   for (const name of ['fillRect', 'Worker', 'ImageData']) {
     expect(report.times[name]).toHaveLength(30)
     expect(report.stats[name].median).toBeGreaterThanOrEqual(0)
+    const totals: number[] = report.withFlushTimes[name]
+    expect(totals).toHaveLength(30)
+    expect(totals.every((ms, i) => ms >= report.times[name][i])).toBe(true)
+    const sorted = [...totals].sort((a, b) => a - b)
+    expect(report.stats[name].withFlushMedian).toBe((sorted[14] + sorted[15]) / 2)
   }
   console.log('Measured sample (ms)', report.stats)
   await page.getByText('256', { exact: true }).click()

@@ -1,5 +1,5 @@
 import { columns, type Method, type Width } from './grid'
-import { draw, readPixels, surface } from './draw'
+import { measureDraw, readPixels, surface } from './draw'
 import { createRenderer } from './renderer'
 
 const warmups = 5
@@ -20,6 +20,10 @@ export async function compare(width: Width, order: Uint16Array, signal: AbortSig
     ImageData: surface(document.createElement('canvas'), width),
   }
   const times: Record<Method, number[]> = { fillRect: [], ImageData: [], Worker: [] }
+  const withFlushTimes: Record<Method, number[]> = { fillRect: [], ImageData: [], Worker: [] }
+  function summary(method: Method) {
+    return { ...statistics(times[method]), withFlushMedian: statistics(withFlushTimes[method]).median }
+  }
   const roundTrips: number[] = []
   const worker = await createRenderer({ width, order, gridWidth: columns, algorithm: 'ImageData' }, signal)
     .catch(() => { signal.throwIfAborted(); return null })
@@ -31,15 +35,13 @@ export async function compare(width: Width, order: Uint16Array, signal: AbortSig
       // Rotate the starting position for equal representation across the 30 rounds.
       for (const method of engines) {
         const start = performance.now()
-        if (method === 'Worker') {
-          const duration = await worker!.draw()
-          if (i >= 0) {
-            roundTrips.push(performance.now() - start)
-            times.Worker.push(duration)
-          }
-        } else {
-          draw(contexts[method], order, method)
-          if (i >= 0) times[method].push(performance.now() - start)
+        const sample = method === 'Worker'
+          ? await worker!.sample()
+          : measureDraw(contexts[method], order, method)
+        if (i >= 0) {
+          if (method === 'Worker') roundTrips.push(performance.now() - start)
+          times[method].push(sample.submit)
+          withFlushTimes[method].push(sample.withFlush)
         }
       }
       engines.push(engines.shift()!)
@@ -50,10 +52,10 @@ export async function compare(width: Width, order: Uint16Array, signal: AbortSig
     const c = await worker?.pixels()
     return {
       match: a.every((v, i) => v === b[i] && (!c || v === c[i])),
-      warmups, samples, times, roundTrips,
+      warmups, samples, times, withFlushTimes, roundTrips,
       stats: {
-        fillRect: statistics(times.fillRect), ImageData: statistics(times.ImageData),
-        Worker: worker ? statistics(times.Worker) : null,
+        fillRect: summary('fillRect'), ImageData: summary('ImageData'),
+        Worker: worker ? summary('Worker') : null,
       },
     }
   } finally {
