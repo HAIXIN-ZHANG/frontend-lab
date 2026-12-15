@@ -1,6 +1,6 @@
 # Verification record
 
-Local production build of `053d267` checked on 2026-12-15 (AWST) using macOS 27.2.1 (26B131, arm64), Node 24.14.1, pnpm 10.24.0, Vite 8.4.2, Vitest 4.1.12, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
+Local production build of `8c29290` checked on 2026-12-15 (AWST) using macOS 27.2.1 (26B131, arm64), Node 24.14.1, pnpm 10.24.0, Vite 8.4.2, Vitest 4.1.12, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
 
 | Command | Exit code | Observed outcome |
 | --- | ---: | --- |
@@ -16,15 +16,13 @@ The stress suite completed all four workloads on desktop, and Original and Mediu
 
 ## Rendering benchmark
 
-Before the fix I called the original draw function on detached 512 × 256 canvases with seed 83742. Across 30 rounds after five warm-ups, an immediate one-pixel read took a further 3.75 ms at the median for fillRect and 0.00 ms for ImageData at the clock’s resolution. The old timer stopped before that read. Readback includes its own cost, so the difference cannot be attributed entirely to deferred drawing.
-
-The updated desktop test used the same size, seed, warm-ups and sample count. All final bitmaps matched. The browser test checked 30 paired durations per renderer, verified each total was at least its submit duration, and independently recomputed the median including readback. All values below are milliseconds.
+The desktop benchmark used a 512 × 256 canvas and seed 83742. After five warm-ups, the test checked 30 paired samples per renderer, verified that each total was at least its submit time and recomputed the median including readback. All final bitmaps matched. The one-pixel read can trigger deferred drawing and has a cost of its own. All times are in milliseconds.
 
 | Renderer | Submit median | Submit P95 | With flush median |
 | --- | ---: | ---: | ---: |
-| fillRect | 4.90 | 5.10 | 8.80 |
-| ImageData | 0.40 | 0.60 | 0.45 |
-| Worker using ImageData | 0.50 | 0.60 | 1.60 |
+| fillRect | 4.70 | 4.90 | 9.10 |
+| ImageData | 0.40 | 0.50 | 0.40 |
+| Worker using ImageData | 0.50 | 0.60 | 1.65 |
 
 The [measurement notes](rendering.md#two-drawing-algorithms-and-a-worker) explain the two clock boundaries. The README screenshot shows a separate run with the default ordered grid.
 
@@ -34,23 +32,17 @@ The same desktop suite used seed 83742, identical fillRect loops and OffscreenCa
 
 | Cells | Median draw | Median elapsed | Longest main-thread callback gap |
 | ---: | ---: | ---: | ---: |
-| 32,768 | 5.65 / 7.05 | 5.65 / 7.20 | 17.7 / 17.6 |
-| 131,072 | 23.15 / 26.35 | 23.15 / 26.45 | 27.2 / 16.8 |
-| 524,288 | 169.60 / 142.85 | 169.60 / 147.65 | 184.1 / 17.6 |
-| 2,097,152 | 689.60 / 695.65 | 689.60 / 702.95 | 713.7 / 17.6 |
+| 32,768 | 6.30 / 7.60 | 6.30 / 7.70 | 17.1 / 16.8 |
+| 131,072 | 22.15 / 25.20 | 22.20 / 25.35 | 26.1 / 17.7 |
+| 524,288 | 142.55 / 149.30 | 142.60 / 149.35 | 198.7 / 18.4 |
+| 2,097,152 | 651.90 / 655.60 | 651.90 / 658.90 | 696.7 / 17.8 |
 
-At the heaviest load both draws took about 0.69 seconds. Main-thread animation callbacks continued during the worker draw. Stress draws use the original timing boundaries with no per-draw readback.
+At the heaviest load, both draws took about 0.65 seconds. Main-thread animation callbacks continued during the worker draw. Stress draws exclude per-draw readback.
 
 See the [measurement definitions](rendering.md#isolating-thread-placement). Callback gaps depend on scheduling and display cadence. They do not measure GPU completion or user input latency. Mobile emulation shares the host CPU. Physical phones, WebKit and Firefox remain unverified. No deployment or remote CI run was performed.
 
-## Worker setup regression check
+## Worker setup and fallback
 
-On 2026-12-15, a Playwright test kept both APIs present and made the Worker constructor throw. Before the fix the board recovered, but Run stress test remained enabled after five seconds.
-
-After the fix, `pnpm build` and `pnpm test` passed (10 unit tests). The following targeted run passed 18 cases across desktop and touch-emulated Chrome. The subsequent full run in the table above includes these cases.
-
-```sh
-pnpm exec playwright test -g "construction failure|module load failure|setup failure|cancelling during|missing worker APIs|rapid worker|probe and cancellation|workload selection"
-```
+The full browser suite covers worker construction, module loading and canvas setup failures in both profiles.
 
 The first real setup attempt detects failures when the APIs exist. Constructor, module loading and worker-side OffscreenCanvas 2D failures disable stress testing for the current page. The board and benchmark retain their main-thread paths. Failure to create only the main-thread OffscreenCanvas disables the stress comparison while preserving the worker benchmark. Reloading retries setup. Cancelling a pending setup allows an immediate retry without reloading.
