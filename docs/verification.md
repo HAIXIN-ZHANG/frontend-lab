@@ -1,12 +1,12 @@
 # Verification record
 
-Local production build checked on 2026-12-15 with Node 24.14.1, pnpm 10.24.0, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
+Local production build of `053d267` checked on 2026-12-15 (AWST) using macOS 27.2.1 (26B131, arm64), Node 24.14.1, pnpm 10.24.0, Vite 8.4.2, Vitest 4.1.12, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
 
-| Command | Observed outcome |
-| --- | --- |
-| `pnpm test` | 10 tests passed, including all four workload geometries, frequencies and permutation checks |
-| `pnpm build` | TypeScript strict checks and Vite build passed. Worker emitted as a separate asset |
-| `pnpm test:e2e` | 30 tests passed after the Worker setup fix, 15 per Chrome profile |
+| Command | Exit code | Observed outcome |
+| --- | ---: | --- |
+| `pnpm test` | 0 | 10 tests passed across two files |
+| `pnpm build` | 0 | TypeScript strict checks and Vite build passed. Worker emitted as a separate asset |
+| `pnpm test:e2e` | 0 | 30 tests passed in 42.3 s, 15 per Chrome profile |
 
 The desktop profile used 1440 × 900. The mobile profile used a 390 × 844 viewport with touch, mobile layout and device scale factor 2. Overflow checks covered 320, 360, 390, 768, 820, 1024 and 1440 CSS pixels.
 
@@ -16,26 +16,30 @@ The stress suite completed all four workloads on desktop, and Original and Mediu
 
 ## Rendering benchmark
 
-One desktop run, 512 × 256 bitmap, seed 83742, 5 warm-ups and 30 samples per renderer. All final bitmaps matched. Durations are synchronous draw calls in milliseconds.
+Before the fix I called the original draw function on detached 512 × 256 canvases with seed 83742. Across 30 rounds after five warm-ups, an immediate one-pixel read took a further 3.75 ms at the median for fillRect and 0.00 ms for ImageData at the clock’s resolution. The old timer stopped before that read. Readback includes its own cost, so the difference cannot be attributed entirely to deferred drawing.
 
-| Renderer | Median | P95 |
-| --- | ---: | ---: |
-| fillRect | 4.80 | 5.10 |
-| ImageData | 0.40 | 0.60 |
-| Worker using ImageData | 0.50 | 0.70 |
+The updated desktop test used the same size, seed, warm-ups and sample count. All final bitmaps matched. The browser test checked 30 paired durations per renderer, verified each total was at least its submit duration, and independently recomputed the median including readback. All values below are milliseconds.
+
+| Renderer | Submit median | Submit P95 | With flush median |
+| --- | ---: | ---: | ---: |
+| fillRect | 4.90 | 5.10 | 8.80 |
+| ImageData | 0.40 | 0.60 | 0.45 |
+| Worker using ImageData | 0.50 | 0.60 | 1.60 |
+
+The [measurement notes](rendering.md#two-drawing-algorithms-and-a-worker) explain the two clock boundaries. The README screenshot shows a separate run with the default ordered grid.
 
 ## Thread stress test
 
-The same desktop run used seed 83742, identical fillRect loops and OffscreenCanvas on both threads. Measurements are milliseconds. Each pair shows main thread first, then Web Worker.
+The same desktop suite used seed 83742, identical fillRect loops and OffscreenCanvas on both threads. Measurements are milliseconds. Each pair shows main thread first, then Web Worker.
 
 | Cells | Median draw | Median elapsed | Longest main-thread callback gap |
 | ---: | ---: | ---: | ---: |
-| 32,768 | 6.70 / 7.45 | 6.70 / 7.55 | 17.3 / 17.6 |
-| 131,072 | 22.30 / 24.95 | 22.30 / 25.00 | 26.2 / 17.3 |
-| 524,288 | 148.85 / 136.85 | 148.85 / 145.55 | 173.0 / 17.7 |
-| 2,097,152 | 681.90 / 659.00 | 681.90 / 659.05 | 695.3 / 18.0 |
+| 32,768 | 5.65 / 7.05 | 5.65 / 7.20 | 17.7 / 17.6 |
+| 131,072 | 23.15 / 26.35 | 23.15 / 26.45 | 27.2 / 16.8 |
+| 524,288 | 169.60 / 142.85 | 169.60 / 147.65 | 184.1 / 17.6 |
+| 2,097,152 | 689.60 / 695.65 | 689.60 / 702.95 | 713.7 / 17.6 |
 
-At the heaviest load the draw took roughly two thirds of a second in both cases. Main-thread animation callbacks continued during the worker draw. An earlier local run reversed the draw-time ranking at this load (650.60 / 668.15 ms) while showing a similar difference in callback gaps (677.6 / 17.7 ms).
+At the heaviest load both draws took about 0.69 seconds. Main-thread animation callbacks continued during the worker draw. Stress draws use the original timing boundaries with no per-draw readback.
 
 See the [measurement definitions](rendering.md#isolating-thread-placement). Callback gaps depend on scheduling and display cadence. They do not measure GPU completion or user input latency. Mobile emulation shares the host CPU. Physical phones, WebKit and Firefox remain unverified. No deployment or remote CI run was performed.
 
