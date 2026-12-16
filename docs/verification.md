@@ -1,6 +1,6 @@
 # Verification record
 
-Local production build of `8c29290` checked on 2026-12-15 (AWST) using macOS 27.2.1 (26B131, arm64), Node 24.14.1, pnpm 10.24.0, Vite 8.4.2, Vitest 4.1.12, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
+Local production build of `ec75a9e` checked on 2026-12-15 (AWST) using macOS 27.2.1 (26B131, arm64), Node 24.14.1, pnpm 10.24.0, Vite 8.4.2, Vitest 4.1.12, Playwright 1.64.1 and headless Google Chrome 159.0.8154.59.
 
 | Command | Exit code | Observed outcome |
 | --- | ---: | --- |
@@ -39,7 +39,7 @@ The same desktop suite used seed 83742, identical fillRect loops and OffscreenCa
 
 At the heaviest load, both draws took about 0.65 seconds. Main-thread animation callbacks continued during the worker draw. Stress draws exclude per-draw readback.
 
-See the [measurement definitions](rendering.md#isolating-thread-placement). Callback gaps depend on scheduling and display cadence. They do not measure GPU completion or user input latency. Mobile emulation shares the host CPU. Physical phones, WebKit and Firefox remain unverified. No deployment or remote CI run was performed.
+See the [measurement definitions](rendering.md#isolating-thread-placement). Callback gaps depend on scheduling and display cadence. They do not measure GPU completion or user input latency. Mobile emulation shares the host CPU. Physical phones, WebKit and Firefox remain unverified.
 
 ## Worker setup and fallback
 

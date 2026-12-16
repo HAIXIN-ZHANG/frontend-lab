@@ -1,5 +1,7 @@
 # Frontend Lab
 
+**[Run the live benchmark](https://haixin-zhang.github.io/frontend-lab/)**
+
 Frontend Lab draws 32,768 RGB colours with `fillRect`, `ImageData` and a Web Worker, then checks that every pixel matches. The benchmark times each draw twice, once when the call returns and again after a one-pixel read that can trigger deferred work. A stress test shows how moving the same loop to a worker keeps the main thread responsive.
 
 ![The RGB colour board and benchmark comparing fillRect, ImageData and a Web Worker](docs/board-benchmark.png)
