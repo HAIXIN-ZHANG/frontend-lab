@@ -27,6 +27,10 @@ The stress grid repeats the current permutation at one pixel per cell. Board siz
 
 To replay an experiment, append `#/rendering?size=512&method=worker&seed=83742&load=16` to the site URL. The load is a multiplier of 1, 4, 16 or 64, defaulting to 4. Share links carry configuration only and never start a test automatically. If worker setup fails, the board falls back to main-thread ImageData, the ordinary benchmark reports main-thread results only and the stress comparison is unavailable. A loopback link works on the machine serving the app.
 
+## GitHub Pages
+
+Every push to `main` runs `pnpm test` and `pnpm build`. Once both pass, [GitHub Actions](https://github.com/HAIXIN-ZHANG/frontend-lab/actions/workflows/pages.yml) publishes `dist/` to GitHub Pages. [Open a shuffled board](https://haixin-zhang.github.io/frontend-lab/#/rendering?size=512&method=worker&seed=83742&load=16) to try the Worker renderer.
+
 ## Verification
 
 ```sh
