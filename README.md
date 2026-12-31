@@ -1,37 +1,38 @@
 # Frontend Lab
 
-**[Run the live benchmark](https://haixin-zhang.github.io/frontend-lab/)**
+A browser experiment that compares three ways to draw on a canvas, and shows what a Web Worker does for page responsiveness.
 
-Frontend Lab draws 32,768 RGB colours with `fillRect`, `ImageData` and a Web Worker, then checks that every pixel matches. The benchmark times each draw twice, once when the call returns and again after a one-pixel read that can trigger deferred work. A stress test shows how moving the same loop to a worker keeps the main thread responsive.
+**[Run the live benchmark](https://haixin-zhang.github.io/frontend-lab/)**
 
 ![The RGB colour board and benchmark comparing fillRect, ImageData and a Web Worker](docs/board-benchmark.png)
 
-Adapted from an earlier exercise of mine.
+## What it measures
+
+- **Drawing methods.** The board draws 32,768 RGB colours with `fillRect`, `ImageData` and a Web Worker, and checks that every pixel matches. Each draw is timed when the call returns, and again after a one-pixel read that can trigger deferred work.
+- **Responsiveness.** The stress test runs the same drawing loop on the main thread and in a worker. It reports the draw time and the longest gap between animation callbacks on the main thread.
+
+[Rendering 32,768 colours](docs/rendering.md) explains the implementation and how to read the numbers.
+
+## Use it
+
+Choose **Shuffle**, a drawing method and a width, then **Run benchmark**. Open **Stress test** from the navigation, select **Large** and type in **Test input** while each thread draws. The largest workload can briefly stall the page. Both tests export their raw samples as JSON, and the board can be saved as a PNG.
+
+A link can carry the settings, for example [a shuffled board drawn by the worker](https://haixin-zhang.github.io/frontend-lab/#/rendering?size=512&method=worker&seed=83742&load=16). `load` is 1, 4, 16 or 64. Opening a link never starts a test.
+
+If the browser cannot start the worker, the board and benchmark use the main thread and the stress test is unavailable.
 
 ## Run locally
 
-The experiment runs in the browser with React, TypeScript, Vite, Canvas 2D and a Web Worker.
-
-With Node 24 and pnpm 10.24 installed, run the following from the repository root.
+The lab uses React, TypeScript and Vite. You need Node.js 24 and pnpm 10.24.0.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local address printed by Vite. Choose **Shuffle**, switch between **fillRect**, **ImageData** and **Worker**, then change the width. The order stays fixed. Choose **Run benchmark** to compare submission times with timings that include a one-pixel read. Check that the outputs match, then **Export PNG** to save the current bitmap. **Reset** restores the source order at the selected resolution.
+Open the address printed by Vite.
 
-Choose **Stress test** in the navigation and select **Large**. Run the test and try **Test input** while each thread draws. Compare draw time, elapsed time and the longest gap between main-thread animation callbacks. Both experiments can export their raw samples as JSON.
-
-The stress grid repeats the current permutation at one pixel per cell. Board size and PNG dimensions stay unchanged. The largest workload can briefly stall the page during each main-thread draw. Stop applies between draws. Switching away from the tab cancels a run.
-
-To replay an experiment, append `#/rendering?size=512&method=worker&seed=83742&load=16` to the site URL. The load is a multiplier of 1, 4, 16 or 64, defaulting to 4. Share links carry configuration only and never start a test automatically. If worker setup fails, the board falls back to main-thread ImageData, the ordinary benchmark reports main-thread results only and the stress comparison is unavailable. A loopback link works on the machine serving the app.
-
-## GitHub Pages
-
-Every push to `main` runs `pnpm test` and `pnpm build`. Once both pass, [GitHub Actions](https://github.com/HAIXIN-ZHANG/frontend-lab/actions/workflows/pages.yml) publishes `dist/` to GitHub Pages. [Open a shuffled board](https://haixin-zhang.github.io/frontend-lab/#/rendering?size=512&method=worker&seed=83742&load=16) to try the Worker renderer.
-
-## Verification
+## Check a change
 
 ```sh
 pnpm test
@@ -39,8 +40,6 @@ pnpm build
 pnpm test:e2e
 ```
 
-The production build writes relative assets to `dist/`. The browser suite starts a local preview on port 4198 and uses an installed Google Chrome through Playwright. Build before each browser run.
+The browser tests use an installed Google Chrome and the latest build, so run `pnpm build` first. The [verification record](docs/verification.md) lists results and limitations.
 
-- [Rendering 32,768 colours](docs/rendering.md) covers implementation choices and how to interpret the benchmark.
-- [Migration and attribution](docs/migration.md) maps original behaviours and tests to the new code.
-- [Verification record](docs/verification.md) lists commands, observed results and limitations.
+Every push to `main` that passes the unit tests and the build is published to GitHub Pages. The lab grew out of an earlier exercise, and the [migration notes](docs/migration.md) list what changed.
